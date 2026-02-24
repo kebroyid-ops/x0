@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe - Ko'p o'yinchili o'yin</title>
+    <link href="https://cdn.jsdelivr.net/npm/fontsource-roboto@4.0.0/index.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            box-shadow: 0 4px 15px rgba(149, 165, 166, 0.4);
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            letter-spacing: 5px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .mode-selection {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .mode-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .mode-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+        }
+
+        .mode-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        .mode-card p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .game-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .game-code {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            letter-spacing: 10px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .player-info {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .player-card {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .player-card.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .player-card .symbol {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .player-card .name {
+            font-size: 0.9em;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 15px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .cell:hover:not(.taken) {
+            background: #f8f9fa;
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .cell.taken {
+            cursor: not-allowed;
+        }
+
+        .cell.x {
+            color: #667eea;
+        }
+
+        .cell.o {
+            color: #764ba2;
+        }
+
+        .cell.winning {
+            animation: pulse 1s infinite;
+            background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin: 20px 0;
+        }
+
+        .status-message.winner {
+            color: #27ae60;
+            animation: celebrate 0.5s ease-in-out;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .waiting-players {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .waiting-players .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .players-list {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .players-list h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .player-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .player-item:last-child {
+            border-bottom: none;
+        }
+
+        .player-item .group {
+            font-weight: bold;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .player-item .group.x {
+            background: #667eea;
+            color: white;
+        }
+
+        .player-item .group.o {
+            background: #764ba2;
+            color: white;
+        }
+
+        .turn-indicator {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .copy-btn {
+            background: #27ae60;
+            padding: 8px 15px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: #e74c3c;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .mode-selection {
+                flex-direction: column;
+            }
+
+            .grid-container {
+                gap: 4px;
+                padding: 10px;
+            }
+
+            .cell {
+                font-size: 1.5em;
+                border-radius: 5px;
+            }
+
+            .game-code {
+                font-size: 1.8em;
+                letter-spacing: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 Tic-Tac-Toe</h1>
+            <p>Ko'p o'yinchili o'yin</p>
+        </div>
+
+        <!-- Bosh sahifa -->
+        <div id="home-screen" class="screen active">
+            <div class="mode-selection">
+                <div class="mode-card selected" onclick="selectMode(2)">
+                    <h3>2 O'yinchi</h3>
+                    <p>Bir-biringizga qarshi o'ynang</p>
+                </div>
+                <div class="mode-card" onclick="selectMode(4)">
+                    <h3>4 O'yinchi</h3>
+                    <p>2 ta jamoa bo'lib o'ynang</p>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Ismingizni kiriting:</label>
+                <input type="text" id="player-name" placeholder="Ismingiz..." maxlength="20">
+            </div>
+
+            <div style="text-align: center;">
+                <button class="btn" onclick="createGame()">O'yin yaratish</button>
+                <button class="btn btn-secondary" onclick="showJoinScreen()">O'yinga qo'shilish</button>
+            </div>
+        </div>
+
+        <!-- Qo'shilish sahifasi -->
+        <div id="join-screen" class="screen">
+            <div class="input-group">
+                <label>6 xonali kodni kiriting:</label>
+                <input type="text" id="game-code-input" placeholder="ABC123" maxlength="6">
+            </div>
+
+            <div class="input-group">
+                <label>Ismingizni kiriting:</label>
+                <input type="text" id="join-player-name" placeholder="Ismingiz..." maxlength="20">
+            </div>
+
+            <div style="text-align: center;">
+                <button class="btn" onclick="joinGame()">Qo'shilish</button>
+                <button class="btn btn-secondary" onclick="showHomeScreen()">Orqaga</button>
+            </div>
+        </div>
+
+        <!-- O'yinchilarni kutish -->
+        <div id="waiting-screen" class="screen">
+            <div class="game-info">
+                <h3>O'yin kodi:</h3>
+                <div class="game-code" id="display-game-code">------</div>
+                <button class="btn copy-btn" onclick="copyGameCode()">Kodni nusxalash</button>
+            </div>
+
+            <div class="waiting-players">
+                <div class="spinner"></div>
+                <p id="waiting-text">O'yinchilarni kutmoqda...</p>
+            </div>
+
+            <div class="players-list">
+                <h3>O'yinchilar (<span id="player-count">1</span>/<span id="max-players">2</span>)</h3>
+                <div id="waiting-players-list"></div>
+            </div>
+
+            <button class="btn btn-secondary" onclick="showHomeScreen()">Bekor qilish</button>
+        </div>
+
+        <!-- O'yin sahifasi -->
+        <div id="game-screen" class="screen">
+            <div class="game-info">
+                <h3>O'yin kodi: <span id="game-code-display">------</span></h3>
+            </div>
+
+            <div class="player-info" id="player-info-container"></div>
+
+            <div class="turn-indicator" id="turn-indicator">
+                Navbat: X
+            </div>
+
+            <div class="status-message" id="status-message"></div>
+
+            <div class="grid-container" id="grid-container"></div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="showHomeScreen()">Bosh sahifa</button>
+                <button class="btn" onclick="restartGame()">Qayta boshlash</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // O'yin holati
+        let gameState = {
+            code: '',
+            mode: 2,
+            players: [],
+            currentPlayer: 0,
+            grid: Array(25).fill(null),
+            gameActive: false,
+            winner: null,
+            turnIndex: 0
+        };
+
+        let selectedMode = 2;
+        let pollInterval = null;
+
+        // Sahifalarni boshqarish
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showHomeScreen() {
+            showScreen('home-screen');
+            stopPolling();
+        }
+
+        function showJoinScreen() {
+            showScreen('join-screen');
+        }
+
+        // Rejimni tanlash
+        function selectMode(mode) {
+            selectedMode = mode;
+            document.querySelectorAll('.mode-card').forEach((card, index) => {
+                card.classList.toggle('selected', (index === 0 && mode === 2) || (index === 1 && mode === 4));
+            });
+        }
+
+        // 6 xonali kod yaratish
+        function generateGameCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        // O'yin yaratish
+        function createGame() {
+            const playerName = document.getElementById('player-name').value.trim();
+            if (!playerName) {
+                showNotification('Iltimos, ismingizni kiriting!', 'error');
+                return;
+            }
+
+            gameState.code = generateGameCode();
+            gameState.mode = selectedMode;
+            gameState.players = [{ name: playerName, symbol: null, id: 1 }];
+            gameState.grid = Array(25).fill(null);
+            gameState.gameActive = false;
+            gameState.winner = null;
+
+            saveGameState();
+            showWaitingScreen();
+        }
+
+        // O'yinga qo'shilish
+        function joinGame() {
+            const code = document.getElementById('game-code-input').value.trim().toUpperCase();
+            const playerName = document.getElementById('join-player-name').value.trim();
+
+            if (!code || code.length !== 6) {
+                showNotification('Iltimos, to\'g\'ri 6 xonali kodni kiriting!', 'error');
+                return;
+            }
+
+            if (!playerName) {
+                showNotification('Iltimos, ismingizni kiriting!', 'error');
+                return;
+            }
+
+            const savedGame = loadGameState(code);
+            if (!savedGame) {
+                showNotification('Bunday kod bilan o\'yin topilmadi!', 'error');
+                return;
+            }
+
+            if (savedGame.players.length >= savedGame.mode) {
+                showNotification('O\'yin to\'ldi!', 'error');
+                return;
+            }
+
+            gameState = savedGame;
+            const playerId = gameState.players.length + 1;
+            gameState.players.push({ name: playerName, symbol: null, id: playerId });
+            saveGameState();
+
+            if (gameState.players.length >= gameState.mode) {
+                assignSymbols();
+                startGame();
+            } else {
+                showWaitingScreen();
+                startPolling();
+            }
+        }
+
+        // Belgilarni taqsimlash (4 o'yinchi uchun)
+        function assignSymbols() {
+            if (gameState.mode === 2) {
+                gameState.players[0].symbol = 'X';
+                gameState.players[1].symbol = 'O';
+            } else {
+                // 4 o'yinchi: birinchi 2 tasi X, keyingi 2 tasi O
+                gameState.players[0].symbol = 'X';
+                gameState.players[1].symbol = 'X';
+                gameState.players[2].symbol = 'O';
+                gameState.players[3].symbol = 'O';
+            }
+            saveGameState();
+        }
+
+        // Kutish ekranini ko'rsatish
+        function showWaitingScreen() {
+            showScreen('waiting-screen');
+            document.getElementById('display-game-code').textContent = gameState.code;
+            document.getElementById('game-code-display').textContent = gameState.code;
+            document.getElementById('max-players').textContent = gameState.mode;
+            updateWaitingPlayersList();
+        }
+
+        // O'yinchilar ro'yxatini yangilash
+        function updateWaitingPlayersList() {
+            const list = document.getElementById('waiting-players-list');
+            list.innerHTML = gameState.players.map(p => `
+                <div class="player-item">
+                    <span>${p.name}</span>
+                    <span class="group ${p.symbol ? p.symbol.toLowerCase() : ''}">${p.symbol || 'Kutilmoqda...'}</span>
+                </div>
+            `).join('');
+            document.getElementById('player-count').textContent = gameState.players.length;
+        }
+
+        // O'yinni boshlash
+        function startGame() {
+            gameState.gameActive = true;
+            gameState.currentPlayer = 0;
+            gameState.turnIndex = 0;
+            saveGameState();
+            showScreen('game-screen');
+            renderGame();
+            startPolling();
+        }
+
+        // O'yinni ko'rsatish
+        function renderGame() {
+            // O'yinchi ma'lumotlari
+            const playerContainer = document.getElementById('player-info-container');
+            playerContainer.innerHTML = gameState.players.map((p, index) => `
+                <div class="player-card ${index === gameState.currentPlayer ? 'active' : ''}">
+                    <div class="symbol">${p.symbol}</div>
+                    <div class="name">${p.name}</div>
+                </div>
+            `).join('');
+
+            // Grid
+            const gridContainer = document.getElementById('grid-container');
+            gridContainer.innerHTML = gameState.grid.map((cell, index) => `
+                <div class="cell ${cell ? 'taken' : ''} ${cell ? cell.toLowerCase() : ''}" 
+                     onclick="makeMove(${index})">
+                    ${cell || ''}
+                </div>
+            `).join('');
+
+            // Navbat ko'rsatkichi
+            const currentPlayer = gameState.players[gameState.currentPlayer];
+            document.getElementById('turn-indicator').textContent = `Navbat: ${currentPlayer.name} (${currentPlayer.symbol})`;
+
+            // Status
+            const statusEl = document.getElementById('status-message');
+            if (gameState.winner) {
+                statusEl.textContent = `🎉 ${gameState.winner} g'alaba qozondi!`;
+                statusEl.classList.add('winner');
+            } else {
+                statusEl.textContent = '';
+                statusEl.classList.remove('winner');
+            }
+
+            document.getElementById('game-code-display').textContent = gameState.code;
+        }
+
+        // Yurish qilish
+        function makeMove(index) {
+            if (!gameState.gameActive || gameState.grid[index] || gameState.winner) {
+                return;
+            }
+
+            const currentPlayer = gameState.players[gameState.currentPlayer];
+            gameState.grid[index] = currentPlayer.symbol;
+            saveGameState();
+
+            // G'alabani tekshirish
+            const winner = checkWinner();
+            if (winner) {
+                gameState.winner = winner;
+                gameState.gameActive = false;
+                highlightWinningCells();
+                saveGameState();
+                renderGame();
+                showNotification(`${winner} g'alaba qozondi! 🎉`);
+                return;
+            }
+
+            // Durangni tekshirish
+            if (gameState.grid.every(cell => cell !== null)) {
+                gameState.winner = 'Durang';
+                gameState.gameActive = false;
+                saveGameState();
+                renderGame();
+                showNotification('Durang! 🤝');
+                return;
+            }
+
+            // Keyingi o'yinchiga o'tish
+            if (gameState.mode === 2) {
+                gameState.currentPlayer = gameState.currentPlayer === 0 ? 1 : 0;
+            } else {
+                // 4 o'yinchi: jamoa ichida navbatma-navbat
+                const currentSymbol = currentPlayer.symbol;
+                let nextIndex = gameState.currentPlayer + 1;
+                
+                // Keyingi o'yinchini topish (bir xil belgili)
+                while (gameState.players[nextIndex % gameState.mode].symbol !== currentSymbol) {
+                    nextIndex++;
+                }
+                
+                gameState.currentPlayer = nextIndex % gameState.mode;
+            }
+
+            gameState.turnIndex++;
+            saveGameState();
+            renderGame();
+        }
+
+        // G'alabani tekshirish (4 ta bir xil)
+        function checkWinner() {
+            const grid = gameState.grid;
+            const size = 5;
+            const winLength = 4;
+
+            // Gorizontal
+            for (let row = 0; row < size; row++) {
+                for (let col = 0; col <= size - winLength; col++) {
+                    const indices = [row * size + col, row * size + col + 1, row * size + col + 2, row * size + col + 3];
+                    const values = indices.map(i => grid[i]);
+                    if (values.every(v => v === values[0]) && values[0]) {
+                        return values[0];
+                    }
+                }
+            }
+
+            // Vertikal
+            for (let col = 0; col < size; col++) {
+                for (let row = 0; row <= size - winLength; row++) {
+                    const indices = [row * size + col, (row + 1) * size + col, (row + 2) * size + col, (row + 3) * size + col];
+                    const values = indices.map(i => grid[i]);
+                    if (values.every(v => v === values[0]) && values[0]) {
+                        return values[0];
+                    }
+                }
+            }
+
+            // Diagonal (chapdan o'ngga)
+            for (let row = 0; row <= size - winLength; row++) {
+                for (let col = 0; col <= size - winLength; col++) {
+                    const indices = [
+                        row * size + col,
+                        (row + 1) * size + col + 1,
+                        (row + 2) * size + col + 2,
+                        (row + 3) * size + col + 3
+                    ];
+                    const values = indices.map(i => grid[i]);
+                    if (values.every(v => v === values[0]) && values[0]) {
+                        return values[0];
+                    }
+                }
+            }
+
+            // Diagonal (o'ngdan chapga)
+            for (let row = 0; row <= size - winLength; row++) {
+                for (let col = winLength - 1; col < size; col++) {
+                    const indices = [
+                        row * size + col,
+                        (row + 1) * size + col - 1,
+                        (row + 2) * size + col - 2,
+                        (row + 3) * size + col - 3
+                    ];
+                    const values = indices.map(i => grid[i]);
+                    if (values.every(v => v === values[0]) && values[0]) {
+                        return values[0];
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        // G'alaba qatorlarini ajratib ko'rsatish
+        function highlightWinningCells() {
+            const grid = gameState.grid;
+            const size = 5;
+            const winLength = 4;
+            let winningIndices = [];
+
+            // Gorizontal
+            for (let row = 0; row < size; row++) {
+                for (let col = 0; col <= size - winLength; col++) {
+                    const indices = [row * size + col, row * size + col + 1, row * size + col + 2, row * size + col + 3];
+                    const values = indices.map(i => grid[i]);
+                    if (values.every(v => v === values[0]) && values[0]) {
+                        winningIndices = indices;
+                    }
+                }
+            }
+
+            // Vertikal
+            for (let col = 0; col < size; col++) {
+                for (let row = 0; row <= size - winLength; row++) {
+                    const indices = [row * size + col, (row + 1) * size + col, (row + 2) * size + col, (row + 3) * size + col];
+                    const values = indices.map(i => grid[i]);
+                    if (values.every(v => v === values[0]) && values[0]) {
+                        winningIndices = indices;
+                    }
+                }
+            }
+
+            // Diagonal (chapdan o'ngga)
+            for (let row = 0; row <= size - winLength; row++) {
+                for (let col = 0; col <= size - winLength; col++) {
+                    const indices = [
+                        row * size + col,
+                        (row + 1) * size + col + 1,
+                        (row + 2) * size + col + 2,
+                        (row + 3) * size + col + 3
+                    ];
+                    const values = indices.map(i => grid[i]);
+                    if (values.every(v => v === values[0]) && values[0]) {
+                        winningIndices = indices;
+                    }
+                }
+            }
+
+            // Diagonal (o'ngdan chapga)
+            for (let row = 0; row <= size - winLength; row++) {
+                for (let col = winLength - 1; col < size; col++) {
+                    const indices = [
+                        row * size + col,
+                        (row + 1) * size + col - 1,
+                        (row + 2) * size + col - 2,
+                        (row + 3) * size + col - 3
+                    ];
+                    const values = indices.map(i => grid[i]);
+                    if (values.every(v => v === values[0]) && values[0]) {
+                        winningIndices = indices;
+                    }
+                }
+            }
+
+            // G'alaba qatorlarini ajratib ko'rsatish
+            const cells = document.querySelectorAll('.cell');
+            winningIndices.forEach(index => {
+                cells[index].classList.add('winning');
+            });
+        }
+
+        // O'yinni qayta boshlash
+        function restartGame() {
+            gameState.grid = Array(25).fill(null);
+            gameState.gameActive = true;
+            gameState.winner = null;
+            gameState.currentPlayer = 0;
+            gameState.turnIndex = 0;
+            saveGameState();
+            renderGame();
+        }
+
+        // O'yin kodini nusxalash
+        function copyGameCode() {
+            navigator.clipboard.writeText(gameState.code).then(() => {
+                showNotification('Kod nusxalandi!');
+            });
+        }
+
+        // Bildirishnoma ko'rsatish
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification ' + type + ' show';
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // O'yin holatini saqlash (localStorage orqali simulyatsiya)
+        function saveGameState() {
+            localStorage.setItem('tictactoe_' + gameState.code, JSON.stringify(gameState));
+        }
+
+        // O'yin holatini yuklash
+        function loadGameState(code) {
+            const data = localStorage.getItem('tictactoe_' + code);
+            return data ? JSON.parse(data) : null;
+        }
+
+        // Polling boshlash
+        function startPolling() {
+            stopPolling();
+            pollInterval = setInterval(() => {
+                const savedGame = loadGameState(gameState.code);
+                if (savedGame) {
+                    const hasChanged = JSON.stringify(savedGame) !== JSON.stringify(gameState);
+                    if (hasChanged) {
+                        gameState = savedGame;
+                        if (gameState.gameActive) {
+                            renderGame();
+                        } else if (gameState.players.length >= gameState.mode && !gameState.gameActive && !gameState.winner) {
+                            assignSymbols();
+                            startGame();
+                        }
+                    }
+                }
+            }, 1000);
+        }
+
+        // Polling to'xtatish
+        function stopPolling() {
+            if (pollInterval) {
+                clearInterval(pollInterval);
+                pollInterval = null;
+            }
+        }
+
+        // Sahifa yuklanganda
+        window.addEventListener('beforeunload', () => {
+            stopPolling();
+        });
+
+        // Inputlarga enter bosganda
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('player-name').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') createGame();
+            });
+            document.getElementById('game-code-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') joinGame();
+            });
+            document.getElementById('join-player-name').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') joinGame();
+            });
+        });
+    </script>
+</body>
+</html>
+
