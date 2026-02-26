@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tic-Tac-Toe - Ko'p o'yinchili o'yin</title>
-    <link href="https://cdn.jsdelivr.net/npm/fontsource-roboto@4.0.0/index.css" rel="stylesheet">
+    <title>Tic-Tac-Toe Onlayn - Ko'p O'yinchili O'yin</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -12,961 +13,1638 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        }
+
         body {
-            font-family: 'Roboto', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: var(--light);
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
+            overflow-x: hidden;
         }
 
         .container {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            padding: 40px;
-            max-width: 800px;
-            width: 100%;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            backdrop-filter: blur(10px);
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
         }
 
+        /* Header */
         .header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .header h1 {
-            color: #667eea;
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .header p {
-            color: #666;
-            font-size: 1.1em;
-        }
-
-        .screen {
-            display: none;
-        }
-
-        .screen.active {
-            display: block;
-            animation: fadeIn 0.5s ease-in-out;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            font-size: 1.1em;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin: 10px;
-            font-weight: bold;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
-        }
-
-        .btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .btn-secondary {
-            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
-            box-shadow: 0 4px 15px rgba(149, 165, 166, 0.4);
-        }
-
-        .input-group {
-            margin: 20px 0;
-        }
-
-        .input-group label {
-            display: block;
-            margin-bottom: 10px;
-            color: #333;
-            font-weight: bold;
-            font-size: 1.1em;
-        }
-
-        .input-group input {
-            width: 100%;
-            padding: 15px;
-            font-size: 1.2em;
-            border: 2px solid #ddd;
-            border-radius: 10px;
-            text-align: center;
-            letter-spacing: 5px;
-            transition: border-color 0.3s ease;
-        }
-
-        .input-group input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .mode-selection {
             display: flex;
-            justify-content: center;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .logo i {
+            font-size: 32px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
             gap: 20px;
-            margin: 30px 0;
+        }
+
+        .nav-links a {
+            color: var(--gray);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--light);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        /* Game Mode Cards */
+        .game-modes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
         }
 
         .mode-card {
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 40px;
             text-align: center;
+            transition: all 0.3s;
             cursor: pointer;
-            transition: all 0.3s ease;
-            border: 3px solid transparent;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         }
 
         .mode-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
         }
 
-        .mode-card.selected {
-            border-color: #667eea;
-            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+        .mode-card i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .mode-card h3 {
-            color: #667eea;
+            font-size: 24px;
             margin-bottom: 10px;
-            font-size: 1.5em;
         }
 
         .mode-card p {
-            color: #666;
-            font-size: 0.95em;
+            color: var(--gray);
+            margin-bottom: 30px;
         }
 
-        .game-info {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            text-align: center;
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
         }
 
-        .game-code {
-            font-size: 2.5em;
-            font-weight: bold;
-            color: #667eea;
-            letter-spacing: 10px;
-            margin: 10px 0;
-            font-family: 'Courier New', monospace;
-        }
-
-        .player-info {
-            display: flex;
-            justify-content: space-around;
-            margin: 20px 0;
-            flex-wrap: wrap;
-        }
-
-        .player-card {
-            background: white;
-            padding: 15px 25px;
-            border-radius: 10px;
-            text-align: center;
-            margin: 5px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-        }
-
-        .player-card.active {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        .btn-primary {
+            background: var(--gradient);
             color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
             transform: scale(1.05);
         }
 
-        .player-card .symbol {
-            font-size: 2em;
-            font-weight: bold;
-            margin-bottom: 5px;
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
         }
 
-        .player-card .name {
-            font-size: 0.9em;
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.2);
         }
 
-        .grid-container {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 8px;
-            max-width: 500px;
-            margin: 0 auto;
-            padding: 20px;
-            background: #f0f0f0;
-            border-radius: 15px;
+        .btn-danger {
+            background: var(--danger);
+            color: white;
         }
 
-        .cell {
-            aspect-ratio: 1;
-            background: white;
-            border: 2px solid #ddd;
-            border-radius: 10px;
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        /* Join Game Section */
+        .join-section {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .join-section h2 {
+            margin-bottom: 20px;
+        }
+
+        .code-input {
             display: flex;
             justify-content: center;
-            align-items: center;
-            font-size: 2em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            gap: 10px;
+            margin-bottom: 20px;
         }
 
-        .cell:hover:not(.taken) {
-            background: #f8f9fa;
-            transform: scale(1.05);
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-        }
-
-        .cell.taken {
-            cursor: not-allowed;
-        }
-
-        .cell.x {
-            color: #667eea;
-        }
-
-        .cell.o {
-            color: #764ba2;
-        }
-
-        .cell.winning {
-            animation: pulse 1s infinite;
-            background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-
-        .status-message {
+        .code-input input {
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
             text-align: center;
-            padding: 20px;
-            font-size: 1.3em;
-            font-weight: bold;
-            color: #333;
-            margin: 20px 0;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: white;
         }
 
-        .status-message.winner {
-            color: #27ae60;
-            animation: celebrate 0.5s ease-in-out;
+        .code-input input:focus {
+            outline: none;
+            border-color: var(--primary);
         }
 
-        @keyframes celebrate {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-        }
-
-        .waiting-players {
-            text-align: center;
+        /* Player Name Input */
+        .name-input-section {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
             padding: 40px;
-        }
-
-        .waiting-players .spinner {
-            width: 50px;
-            height: 50px;
-            border: 5px solid #f3f3f3;
-            border-top: 5px solid #667eea;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .players-list {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            margin: 20px 0;
-        }
-
-        .players-list h3 {
-            color: #667eea;
-            margin-bottom: 15px;
             text-align: center;
+            margin-bottom: 60px;
         }
 
-        .player-item {
+        .name-input-section input {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px 20px;
+            font-size: 18px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .name-input-section input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Game Room */
+        .game-room {
+            display: none;
+        }
+
+        .game-room.active {
+            display: block;
+        }
+
+        .room-header {
             display: flex;
             justify-content: space-between;
-            padding: 10px;
-            border-bottom: 1px solid #eee;
+            align-items: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            margin-bottom: 30px;
         }
 
-        .player-item:last-child {
-            border-bottom: none;
+        .room-code {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 4px;
         }
 
-        .player-item .group {
-            font-weight: bold;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.9em;
-        }
-
-        .player-item .group.x {
-            background: #667eea;
-            color: white;
-        }
-
-        .player-item .group.o {
-            background: #764ba2;
-            color: white;
-        }
-
-        .turn-indicator {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 15px;
-            border-radius: 10px;
-            text-align: center;
-            margin: 20px 0;
-            font-weight: bold;
+        .room-code span {
+            background: var(--gradient);
+            padding: 8px 16px;
+            border-radius: 8px;
         }
 
         .copy-btn {
-            background: #27ae60;
-            padding: 8px 15px;
-            font-size: 0.9em;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* Players Grid */
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .player-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .player-card.active {
+            border-color: var(--success);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .player-card .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0 auto 15px;
+        }
+
+        .player-card .name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .player-card .symbol {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .player-card .score {
+            color: var(--gray);
+        }
+
+        .player-card .turn-indicator {
+            background: var(--success);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
             margin-top: 10px;
         }
 
-        .notification {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: #27ae60;
-            color: white;
-            padding: 15px 25px;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-            transform: translateX(400px);
-            transition: transform 0.3s ease;
-            z-index: 1000;
+        /* Game Board */
+        .game-board-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
         }
 
-        .notification.show {
+        .game-board {
+            display: grid;
+            gap: 8px;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+        }
+
+        .game-board.board-3x3 {
+            grid-template-columns: repeat(3, 80px);
+            grid-template-rows: repeat(3, 80px);
+        }
+
+        .game-board.board-5x5 {
+            grid-template-columns: repeat(5, 60px);
+            grid-template-rows: repeat(5, 60px);
+        }
+
+        .game-board.board-8x8 {
+            grid-template-columns: repeat(8, 50px);
+            grid-template-rows: repeat(8, 50px);
+        }
+
+        .cell {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cell:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: var(--primary);
+        }
+
+        .cell.x {
+            color: #6366f1;
+        }
+
+        .cell.o {
+            color: #8b5cf6;
+        }
+
+        .cell.winning {
+            background: rgba(16, 185, 129, 0.3);
+            border-color: var(--success);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Game Info */
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .current-player {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .current-player .label {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .current-player .value {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .timer.warning {
+            color: var(--warning);
+            animation: blink 0.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Chat Section */
+        .chat-section {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .chat-messages {
+            height: 200px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+        }
+
+        .chat-message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+        }
+
+        .chat-message .sender {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .chat-message .text {
+            color: var(--light);
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: white;
+        }
+
+        .chat-input input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Game History */
+        .history-section {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-item .result {
+            font-weight: 600;
+        }
+
+        .history-item .result.win {
+            color: var(--success);
+        }
+
+        .history-item .result.draw {
+            color: var(--warning);
+        }
+
+        .history-item .time {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--dark);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            color: var(--gray);
+            margin-bottom: 30px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 60px;
+        }
+
+        .footer p {
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .footer-links a {
+            color: var(--gray);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--light);
+        }
+
+        /* Status indicators */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-badge.waiting {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .status-badge.playing {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .status-badge.full {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s infinite;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 25px;
+            background: var(--dark);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(400px);
+            transition: transform 0.3s;
+            z-index: 1001;
+        }
+
+        .toast.show {
             transform: translateX(0);
         }
 
-        .notification.error {
-            background: #e74c3c;
+        .toast.success {
+            border-color: var(--success);
         }
 
-        @media (max-width: 600px) {
-            .container {
-                padding: 20px;
+        .toast.error {
+            border-color: var(--danger);
+        }
+
+        .toast.info {
+            border-color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 32px;
             }
 
-            .header h1 {
-                font-size: 1.8em;
+            .code-input input {
+                width: 45px;
+                height: 45px;
+                font-size: 18px;
             }
 
-            .mode-selection {
-                flex-direction: column;
+            .game-board.board-5x5 {
+                grid-template-columns: repeat(5, 50px);
+                grid-template-rows: repeat(5, 50px);
             }
 
-            .grid-container {
-                gap: 4px;
-                padding: 10px;
+            .game-board.board-8x8 {
+                grid-template-columns: repeat(8, 40px);
+                grid-template-rows: repeat(8, 40px);
             }
 
-            .cell {
-                font-size: 1.5em;
-                border-radius: 5px;
+            .players-grid {
+                grid-template-columns: repeat(2, 1fr);
             }
+        }
 
-            .game-code {
-                font-size: 1.8em;
-                letter-spacing: 5px;
-            }
+        .hidden {
+            display: none !important;
+        }
+
+        .team-indicator {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .team-1 {
+            background: rgba(99, 102, 241, 0.3);
+            color: #6366f1;
+        }
+
+        .team-2 {
+            background: rgba(139, 92, 246, 0.3);
+            color: #8b5cf6;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🎮 Tic-Tac-Toe</h1>
-            <p>Ko'p o'yinchili o'yin</p>
+    <!-- Home Page -->
+    <div id="home-page" class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="ri-grid-fill"></i>
+                <span>Tic-Tac-Toe Onlayn</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#how-to-play">Qanday o'ynash</a>
+                <a href="#rating">Reyting</a>
+                <a href="#contact">Aloqa</a>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <h1>Ko'p O'yinchili Tic-Tac-Toe</h1>
+            <p>Oddiy, minimalist va raqobatbardosh. Butun dunyo bo'ylab yoki mahalliy do'stlar bilan o'ynang.</p>
+        </section>
+
+        <!-- Player Name Input -->
+        <div id="name-input" class="name-input-section">
+            <h2>O'yinchilar soni</h2>
+            <p style="color: var(--gray); margin-bottom: 30px;">O'yinni boshlashdan oldin ismingizni kiriting</p>
+            <input type="text" id="player-name" placeholder="Ismingizni kiriting..." maxlength="20">
+            <br>
+            <button class="btn btn-primary" onclick="savePlayerName()">
+                <i class="ri-check-line"></i>
+                Davom etish
+            </button>
         </div>
 
-        <!-- Bosh sahifa -->
-        <div id="home-screen" class="screen active">
-            <div class="mode-selection">
-                <div class="mode-card selected" onclick="selectMode(2)">
-                    <h3>2 O'yinchi</h3>
-                    <p>Bir-biringizga qarshi o'ynang</p>
+        <div id="game-modes" class="game-modes hidden">
+            <div class="mode-card" onclick="showCreateGameModal(2)">
+                <i class="ri-user-2-line"></i>
+                <h3>2 O'yinchi</h3>
+                <p>Klassik 5x5 o'yin. 4 ta belgi bilan g'alaba qozoning.</p>
+                <button class="btn btn-primary">
+                    <i class="ri-add-circle-line"></i>
+                    Yangi o'yin yaratish
+                </button>
+            </div>
+
+            <div class="mode-card" onclick="showCreateGameModal(4)">
+                <i class="ri-team-line"></i>
+                <h3>4 O'yinchi</h3>
+                <p>2v2 jamoaviy o'yin. 8x8 maydon, 4 ta belgi bilan g'alaba.</p>
+                <button class="btn btn-primary">
+                    <i class="ri-add-circle-line"></i>
+                    Yangi o'yin yaratish
+                </button>
+            </div>
+        </div>
+
+        <div class="join-section">
+            <h2>Yoki mavjud o'yinga qo'shiling</h2>
+            <p style="color: var(--gray); margin-bottom: 30px;">Do'stingizdan 6 xonali kodni so'rang</p>
+            <div class="code-input">
+                <input type="text" id="code-1" maxlength="2" oninput="moveFocus(this, 'code-2')">
+                <input type="text" id="code-2" maxlength="2" oninput="moveFocus(this, 'code-3')">
+                <input type="text" id="code-3" maxlength="2" oninput="moveFocus(this, 'code-4')">
+            </div>
+            <button class="btn btn-secondary" onclick="joinGame()">
+                <i class="ri-login-circle-line"></i>
+                Qo'shilish
+            </button>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 40px;">
+            <div class="status-badge playing">
+                <span class="status-dot"></span>
+                <span id="online-count">1,284</span> o'yinchi onlayn
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>© 2024 Tic-Tac-Toe Pro. Barcha huquqlar himoyalangan.</p>
+            <div class="footer-links">
+                <a href="#">Maxfiylik</a>
+                <a href="#">Shartlar</a>
+                <a href="#">Aloqa</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Game Room -->
+    <div id="game-room" class="container game-room">
+        <header class="header">
+            <div class="logo">
+                <i class="ri-grid-fill"></i>
+                <span id="room-title">O'yin Xonasi</span>
+            </div>
+            <button class="btn btn-danger" onclick="leaveGame()">
+                <i class="ri-logout-circle-line"></i>
+                O'yinni tark etish
+            </button>
+        </header>
+
+        <div class="room-header">
+            <div class="room-code">
+                <i class="ri-qr-code-line"></i>
+                <span id="display-room-code">00 00 00</span>
+                <button class="copy-btn" onclick="copyRoomCode()">
+                    <i class="ri-file-copy-line"></i>
+                    Nusxalash
+                </button>
+            </div>
+            <div class="status-badge" id="room-status">
+                <span class="status-dot"></span>
+                <span id="player-count">0/0</span>
+            </div>
+        </div>
+
+        <div class="players-grid" id="players-grid">
+            <!-- Players will be inserted here -->
+        </div>
+
+        <div class="game-info">
+            <div class="current-player">
+                <div>
+                    <div class="label">HOZIRGI NAVBAT</div>
+                    <div class="value" id="current-player-name">Kutilmoqda...</div>
                 </div>
-                <div class="mode-card" onclick="selectMode(4)">
-                    <h3>4 O'yinchi</h3>
-                    <p>2 ta jamoa bo'lib o'ynang</p>
-                </div>
             </div>
-
-            <div class="input-group">
-                <label>Ismingizni kiriting:</label>
-                <input type="text" id="player-name" placeholder="Ismingiz..." maxlength="20">
+            <div class="timer" id="game-timer">
+                <i class="ri-timer-line"></i>
+                <span id="timer-value">15s</span>
             </div>
-
-            <div style="text-align: center;">
-                <button class="btn" onclick="createGame()">O'yin yaratish</button>
-                <button class="btn btn-secondary" onclick="showJoinScreen()">O'yinga qo'shilish</button>
+            <div>
+                <div class="label">MAQSAD</div>
+                <div class="value" id="game-objective">4 ta belgi</div>
             </div>
         </div>
 
-        <!-- Qo'shilish sahifasi -->
-        <div id="join-screen" class="screen">
-            <div class="input-group">
-                <label>6 xonali kodni kiriting:</label>
-                <input type="text" id="game-code-input" placeholder="ABC123" maxlength="6">
-            </div>
-
-            <div class="input-group">
-                <label>Ismingizni kiriting:</label>
-                <input type="text" id="join-player-name" placeholder="Ismingiz..." maxlength="20">
-            </div>
-
-            <div style="text-align: center;">
-                <button class="btn" onclick="joinGame()">Qo'shilish</button>
-                <button class="btn btn-secondary" onclick="showHomeScreen()">Orqaga</button>
+        <div class="game-board-container">
+            <div class="game-board" id="game-board">
+                <!-- Cells will be inserted here -->
             </div>
         </div>
 
-        <!-- O'yinchilarni kutish -->
-        <div id="waiting-screen" class="screen">
-            <div class="game-info">
-                <h3>O'yin kodi:</h3>
-                <div class="game-code" id="display-game-code">------</div>
-                <button class="btn copy-btn" onclick="copyGameCode()">Kodni nusxalash</button>
+        <div class="chat-section">
+            <div class="chat-header">
+                <h3><i class="ri-chat-1-line"></i> O'yin Chati</h3>
             </div>
-
-            <div class="waiting-players">
-                <div class="spinner"></div>
-                <p id="waiting-text">O'yinchilarni kutmoqda...</p>
+            <div class="chat-messages" id="chat-messages">
+                <!-- Messages will be inserted here -->
             </div>
-
-            <div class="players-list">
-                <h3>O'yinchilar (<span id="player-count">1</span>/<span id="max-players">2</span>)</h3>
-                <div id="waiting-players-list"></div>
+            <div class="chat-input">
+                <input type="text" id="chat-input" placeholder="Xabar yozing..." onkeypress="handleChatKeypress(event)">
+                <button class="btn btn-primary" onclick="sendMessage()">
+                    <i class="ri-send-plane-line"></i>
+                </button>
             </div>
-
-            <button class="btn btn-secondary" onclick="showHomeScreen()">Bekor qilish</button>
         </div>
 
-        <!-- O'yin sahifasi -->
-        <div id="game-screen" class="screen">
-            <div class="game-info">
-                <h3>O'yin kodi: <span id="game-code-display">------</span></h3>
+        <div class="history-section">
+            <h3><i class="ri-history-line"></i> O'yinlar Tarixi</h3>
+            <div id="game-history">
+                <!-- History items will be inserted here -->
             </div>
+        </div>
 
-            <div class="player-info" id="player-info-container"></div>
-
-            <div class="turn-indicator" id="turn-indicator">
-                Navbat: X
+        <footer class="footer">
+            <p>© 2024 Tic-Tac-Toe Pro. Barcha huquqlar himoyalangan.</p>
+            <div class="footer-links">
+                <a href="#">Qoidalar</a>
+                <a href="#">Yordam</a>
+                <a href="#">Maxfiylik</a>
             </div>
+        </footer>
+    </div>
 
-            <div class="status-message" id="status-message"></div>
-
-            <div class="grid-container" id="grid-container"></div>
-
-            <div style="text-align: center; margin-top: 20px;">
-                <button class="btn btn-secondary" onclick="showHomeScreen()">Bosh sahifa</button>
-                <button class="btn" onclick="restartGame()">Qayta boshlash</button>
+    <!-- Create Game Modal -->
+    <div id="create-game-modal" class="modal">
+        <div class="modal-content">
+            <h2>Yangi O'yin Yaratish</h2>
+            <p id="modal-game-mode">2 O'yinchili O'yin</p>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeModal('create-game-modal')">
+                    <i class="ri-close-line"></i>
+                    Bekor qilish
+                </button>
+                <button class="btn btn-primary" onclick="createGame()">
+                    <i class="ri-play-line"></i>
+                    O'yinni Boshlash
+                </button>
             </div>
         </div>
     </div>
 
-    <div class="notification" id="notification"></div>
+    <!-- Game Over Modal -->
+    <div id="game-over-modal" class="modal">
+        <div class="modal-content">
+            <i class="ri-trophy-line" style="font-size: 64px; color: #fbbf24; margin-bottom: 20px;"></i>
+            <h2 id="game-over-title">O'yin Tugadi!</h2>
+            <p id="game-over-message">G'olib aniqlandi</p>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeModal('game-over-modal'); showHomePage()">
+                    <i class="ri-home-line"></i>
+                    Bosh sahifa
+                </button>
+                <button class="btn btn-primary" onclick="closeModal('game-over-modal'); createGame()">
+                    <i class="ri-refresh-line"></i>
+                    Qayta o'ynash
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">
+        <i id="toast-icon" class="ri-check-line"></i>
+        <span id="toast-message">Xabar</span>
+    </div>
 
     <script>
-        // O'yin holati
+        // Supabase Configuration
+        const SUPABASE_URL = import.meta.env?.VITE_SUPABASE_URL || 'YOUR_SUPABASE_URL';
+        const SUPABASE_ANON_KEY = import.meta.env?.VITE_SUPABASE_ANON_KEY || 'YOUR_SUPABASE_ANON_KEY';
+        
+        // Initialize Supabase
+        let supabase;
+        try {
+            supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        } catch (e) {
+            console.warn('Supabase not configured. Using local simulation mode.');
+        }
+
+        // Game State
         let gameState = {
-            code: '',
-            mode: 2,
+            roomId: null,
+            roomCode: null,
+            mode: 2, // 2 or 4 players
             players: [],
-            currentPlayer: 0,
-            grid: Array(25).fill(null),
+            currentPlayerIndex: 0,
+            board: [],
+            boardSize: 5, // 3, 5, or 8
+            winCondition: 4, // number in a row to win
             gameActive: false,
-            winner: null,
-            turnIndex: 0
+            timer: 15,
+            timerInterval: null,
+            chat: [],
+            history: []
         };
 
-        let selectedMode = 2;
-        let pollInterval = null;
+        let playerData = {
+            name: '',
+            id: null
+        };
 
-        // Sahifalarni boshqarish
-        function showScreen(screenId) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(screenId).classList.add('active');
-        }
+        let gameChannel = null;
+        let chatChannel = null;
 
-        function showHomeScreen() {
-            showScreen('home-screen');
-            stopPolling();
-        }
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPlayerData();
+            updateOnlineCount();
+        });
 
-        function showJoinScreen() {
-            showScreen('join-screen');
-        }
-
-        // Rejimni tanlash
-        function selectMode(mode) {
-            selectedMode = mode;
-            document.querySelectorAll('.mode-card').forEach((card, index) => {
-                card.classList.toggle('selected', (index === 0 && mode === 2) || (index === 1 && mode === 4));
-            });
-        }
-
-        // 6 xonali kod yaratish
-        function generateGameCode() {
-            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-            let code = '';
-            for (let i = 0; i < 6; i++) {
-                code += chars.charAt(Math.floor(Math.random() * chars.length));
+        // Player Data Management
+        function loadPlayerData() {
+            const saved = localStorage.getItem('tictactoe_player');
+            if (saved) {
+                playerData = JSON.parse(saved);
+                if (playerData.name) {
+                    document.getElementById('name-input').classList.add('hidden');
+                    document.getElementById('game-modes').classList.remove('hidden');
+                }
             }
-            return code;
         }
 
-        // O'yin yaratish
-        function createGame() {
-            const playerName = document.getElementById('player-name').value.trim();
-            if (!playerName) {
-                showNotification('Iltimos, ismingizni kiriting!', 'error');
+        function savePlayerName() {
+            const name = document.getElementById('player-name').value.trim();
+            if (!name) {
+                showToast('Iltimos, ismingizni kiriting', 'error');
                 return;
             }
 
-            gameState.code = generateGameCode();
-            gameState.mode = selectedMode;
-            gameState.players = [{ name: playerName, symbol: null, id: 1 }];
-            gameState.grid = Array(25).fill(null);
+            playerData = {
+                name: name,
+                id: 'player_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9)
+            };
+
+            localStorage.setItem('tictactoe_player', JSON.stringify(playerData));
+            document.getElementById('name-input').classList.add('hidden');
+            document.getElementById('game-modes').classList.remove('hidden');
+            showToast('Xush kelibsiz, ' + name + '!', 'success');
+        }
+
+        // Room Code Generation
+        function generateRoomCode() {
+            const code = Math.floor(100000 + Math.random() * 900000).toString();
+            return code.match(/.{1,2}/g).join(' ');
+        }
+
+        function parseRoomCode(code) {
+            return code.replace(/\s/g, '');
+        }
+
+        function moveFocus(current, next) {
+            if (current.value.length === current.maxLength) {
+                document.getElementById(next)?.focus();
+            }
+        }
+
+        // Modal Functions
+        function showCreateGameModal(mode) {
+            gameState.mode = mode;
+            document.getElementById('modal-game-mode').textContent = 
+                mode === 2 ? '2 O\'yinchili O\'yin - 5x5 Maydon' : 
+                '4 O\'yinchili O\'yin - 2v2 Jamoa - 8x8 Maydon';
+            document.getElementById('create-game-modal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Game Creation
+        async function createGame() {
+            closeModal('create-game-modal');
+
+            gameState.roomCode = generateRoomCode();
+            gameState.roomId = 'room_' + parseRoomCode(gameState.roomCode);
+            gameState.boardSize = gameState.mode === 2 ? 5 : 8;
+            gameState.winCondition = 4;
+            gameState.players = [{
+                id: playerData.id,
+                name: playerData.name,
+                symbol: gameState.mode === 2 ? 'X' : 'X',
+                team: gameState.mode === 4 ? 1 : null,
+                score: 0,
+                isHost: true
+            }];
+
+            if (gameState.mode === 4) {
+                // Add placeholder for other team 1 player
+                gameState.players.push({
+                    id: null,
+                    name: 'Kutilmoqda...',
+                    symbol: 'X',
+                    team: 1,
+                    score: 0,
+                    isHost: false
+                });
+                // Add placeholder for team 2 players
+                gameState.players.push({
+                    id: null,
+                    name: 'Kutilmoqda...',
+                    symbol: 'O',
+                    team: 2,
+                    score: 0,
+                    isHost: false
+                });
+                gameState.players.push({
+                    id: null,
+                    name: 'Kutilmoqda...',
+                    symbol: 'O',
+                    team: 2,
+                    score: 0,
+                    isHost: false
+                });
+            } else {
+                gameState.players.push({
+                    id: null,
+                    name: 'Kutilmoqda...',
+                    symbol: 'O',
+                    team: null,
+                    score: 0,
+                    isHost: false
+                });
+            }
+
+            initializeBoard();
+            showGameRoom();
+            setupRealtime();
+            showToast('O\'yin yaratildi! Kodni do\'stlaringiz bilan ulashing', 'success');
+        }
+
+        // Join Game
+        async function joinGame() {
+            const code1 = document.getElementById('code-1').value;
+            const code2 = document.getElementById('code-2').value;
+            const code3 = document.getElementById('code-3').value;
+
+            if (!code1 || !code2 || !code3) {
+                showToast('Iltimos, to\'liq kodni kiriting', 'error');
+                return;
+            }
+
+            const fullCode = code1 + code2 + code3;
+            gameState.roomCode = fullCode.match(/.{1,2}/g).join(' ');
+            gameState.roomId = 'room_' + fullCode;
+
+            // In real implementation, fetch game data from Supabase
+            // For now, simulate joining
+            showToast('O\'yinga qo\'shilish...', 'info');
+            
+            setTimeout(() => {
+                // Simulate successful join
+                gameState.mode = 2;
+                gameState.boardSize = 5;
+                gameState.winCondition = 4;
+                
+                gameState.players = [
+                    { id: 'host_123', name: 'Host Player', symbol: 'X', team: null, score: 8, isHost: true },
+                    { id: playerData.id, name: playerData.name, symbol: 'O', team: null, score: 8, isHost: false }
+                ];
+                
+                gameState.currentPlayerIndex = 0;
+                initializeBoard();
+                showGameRoom();
+                setupRealtime();
+                showToast('O\'yinga muvaffaqiyatli qo\'shildingiz!', 'success');
+            }, 1500);
+        }
+
+        // Show Game Room
+        function showGameRoom() {
+            document.getElementById('home-page').classList.add('hidden');
+            document.getElementById('game-room').classList.add('active');
+            
+            document.getElementById('room-title').textContent = 
+                gameState.mode === 2 ? '2 O\'yinchili O\'yin' : '4 O\'yinchili O\'yin';
+            document.getElementById('display-room-code').textContent = gameState.roomCode;
+            document.getElementById('player-count').textContent = 
+                `${gameState.players.filter(p => p.id).length}/${gameState.mode}`;
+            
+            document.getElementById('game-objective').textContent = 
+                `Qatorda ${gameState.winCondition} ta belgi`;
+            
+            updatePlayersGrid();
+            renderBoard();
+            updateCurrentPlayer();
+            startTimer();
+        }
+
+        function showHomePage() {
+            document.getElementById('game-room').classList.remove('active');
+            document.getElementById('home-page').classList.remove('hidden');
+            cleanupGame();
+        }
+
+        // Realtime Setup
+        function setupRealtime() {
+            if (!supabase) {
+                console.log('Running in simulation mode');
+                return;
+            }
+
+            // Subscribe to game room channel
+            gameChannel = supabase.channel(gameState.roomId)
+                .on('presence', { event: 'sync' }, () => {
+                    const state = gameChannel.presenceState();
+                    console.log('Presence sync:', state);
+                })
+                .on('postgres_changes', 
+                    { event: '*', schema: 'public', table: 'games', filter: `room_code=eq.${parseRoomCode(gameState.roomCode)}` },
+                    (payload) => {
+                        handleGameUpdate(payload);
+                    }
+                )
+                .subscribe();
+
+            // Subscribe to chat channel
+            chatChannel = supabase.channel(`chat:${gameState.roomId}`)
+                .on('broadcast', { event: 'chat_message' }, (payload) => {
+                    addChatMessage(payload.payload.sender, payload.payload.message, false);
+                })
+                .subscribe();
+        }
+
+        function handleGameUpdate(payload) {
+            if (payload.eventType === 'UPDATE') {
+                const newData = payload.new;
+                gameState.board = newData.board;
+                gameState.currentPlayerIndex = newData.current_player_index;
+                gameState.players = newData.players;
+                renderBoard();
+                updatePlayersGrid();
+                updateCurrentPlayer();
+            }
+        }
+
+        function cleanupGame() {
+            if (gameChannel) {
+                supabase.removeChannel(gameChannel);
+            }
+            if (chatChannel) {
+                supabase.removeChannel(chatChannel);
+            }
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
             gameState.gameActive = false;
-            gameState.winner = null;
-
-            saveGameState();
-            showWaitingScreen();
         }
 
-        // O'yinga qo'shilish
-        function joinGame() {
-            const code = document.getElementById('game-code-input').value.trim().toUpperCase();
-            const playerName = document.getElementById('join-player-name').value.trim();
-
-            if (!code || code.length !== 6) {
-                showNotification('Iltimos, to\'g\'ri 6 xonali kodni kiriting!', 'error');
-                return;
-            }
-
-            if (!playerName) {
-                showNotification('Iltimos, ismingizni kiriting!', 'error');
-                return;
-            }
-
-            const savedGame = loadGameState(code);
-            if (!savedGame) {
-                showNotification('Bunday kod bilan o\'yin topilmadi!', 'error');
-                return;
-            }
-
-            if (savedGame.players.length >= savedGame.mode) {
-                showNotification('O\'yin to\'ldi!', 'error');
-                return;
-            }
-
-            gameState = savedGame;
-            const playerId = gameState.players.length + 1;
-            gameState.players.push({ name: playerName, symbol: null, id: playerId });
-            saveGameState();
-
-            if (gameState.players.length >= gameState.mode) {
-                assignSymbols();
-                startGame();
-            } else {
-                showWaitingScreen();
-                startPolling();
-            }
-        }
-
-        // Belgilarni taqsimlash (4 o'yinchi uchun)
-        function assignSymbols() {
-            if (gameState.mode === 2) {
-                gameState.players[0].symbol = 'X';
-                gameState.players[1].symbol = 'O';
-            } else {
-                // 4 o'yinchi: birinchi 2 tasi X, keyingi 2 tasi O
-                gameState.players[0].symbol = 'X';
-                gameState.players[1].symbol = 'X';
-                gameState.players[2].symbol = 'O';
-                gameState.players[3].symbol = 'O';
-            }
-            saveGameState();
-        }
-
-        // Kutish ekranini ko'rsatish
-        function showWaitingScreen() {
-            showScreen('waiting-screen');
-            document.getElementById('display-game-code').textContent = gameState.code;
-            document.getElementById('game-code-display').textContent = gameState.code;
-            document.getElementById('max-players').textContent = gameState.mode;
-            updateWaitingPlayersList();
-        }
-
-        // O'yinchilar ro'yxatini yangilash
-        function updateWaitingPlayersList() {
-            const list = document.getElementById('waiting-players-list');
-            list.innerHTML = gameState.players.map(p => `
-                <div class="player-item">
-                    <span>${p.name}</span>
-                    <span class="group ${p.symbol ? p.symbol.toLowerCase() : ''}">${p.symbol || 'Kutilmoqda...'}</span>
-                </div>
-            `).join('');
-            document.getElementById('player-count').textContent = gameState.players.length;
-        }
-
-        // O'yinni boshlash
-        function startGame() {
+        // Board Management
+        function initializeBoard() {
+            const size = gameState.boardSize;
+            gameState.board = Array(size).fill(null).map(() => Array(size).fill(null));
             gameState.gameActive = true;
-            gameState.currentPlayer = 0;
-            gameState.turnIndex = 0;
-            saveGameState();
-            showScreen('game-screen');
-            renderGame();
-            startPolling();
+            gameState.currentPlayerIndex = 0;
         }
 
-        // O'yinni ko'rsatish
-        function renderGame() {
-            // O'yinchi ma'lumotlari
-            const playerContainer = document.getElementById('player-info-container');
-            playerContainer.innerHTML = gameState.players.map((p, index) => `
-                <div class="player-card ${index === gameState.currentPlayer ? 'active' : ''}">
-                    <div class="symbol">${p.symbol}</div>
-                    <div class="name">${p.name}</div>
-                </div>
-            `).join('');
+        function renderBoard() {
+            const boardEl = document.getElementById('game-board');
+            boardEl.className = `game-board board-${gameState.boardSize}x${gameState.boardSize}`;
+            boardEl.innerHTML = '';
 
-            // Grid
-            const gridContainer = document.getElementById('grid-container');
-            gridContainer.innerHTML = gameState.grid.map((cell, index) => `
-                <div class="cell ${cell ? 'taken' : ''} ${cell ? cell.toLowerCase() : ''}" 
-                     onclick="makeMove(${index})">
-                    ${cell || ''}
-                </div>
-            `).join('');
-
-            // Navbat ko'rsatkichi
-            const currentPlayer = gameState.players[gameState.currentPlayer];
-            document.getElementById('turn-indicator').textContent = `Navbat: ${currentPlayer.name} (${currentPlayer.symbol})`;
-
-            // Status
-            const statusEl = document.getElementById('status-message');
-            if (gameState.winner) {
-                statusEl.textContent = `🎉 ${gameState.winner} g'alaba qozondi!`;
-                statusEl.classList.add('winner');
-            } else {
-                statusEl.textContent = '';
-                statusEl.classList.remove('winner');
+            for (let row = 0; row < gameState.boardSize; row++) {
+                for (let col = 0; col < gameState.boardSize; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    
+                    if (gameState.board[row][col]) {
+                        cell.textContent = gameState.board[row][col];
+                        cell.classList.add(gameState.board[row][col].toLowerCase());
+                    }
+                    
+                    cell.onclick = () => handleCellClick(row, col);
+                    boardEl.appendChild(cell);
+                }
             }
-
-            document.getElementById('game-code-display').textContent = gameState.code;
         }
 
-        // Yurish qilish
-        function makeMove(index) {
-            if (!gameState.gameActive || gameState.grid[index] || gameState.winner) {
+        function handleCellClick(row, col) {
+            if (!gameState.gameActive) return;
+            if (gameState.board[row][col]) return;
+
+            const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+            if (!currentPlayer || !currentPlayer.id) {
+                showToast('Boshqa o\'yinchilarni kuting', 'error');
                 return;
             }
 
-            const currentPlayer = gameState.players[gameState.currentPlayer];
-            gameState.grid[index] = currentPlayer.symbol;
-            saveGameState();
+            // Check if it's this player's turn
+            const myPlayerIndex = gameState.players.findIndex(p => p.id === playerData.id);
+            if (myPlayerIndex !== gameState.currentPlayerIndex && myPlayerIndex !== -1) {
+                showToast('Hozir sizning navbatingiz emas', 'error');
+                return;
+            }
 
-            // G'alabani tekshirish
-            const winner = checkWinner();
-            if (winner) {
-                gameState.winner = winner;
+            // Make move
+            gameState.board[row][col] = currentPlayer.symbol;
+            
+            // Check for win
+            const winResult = checkWin(row, col, currentPlayer.symbol);
+            
+            if (winResult) {
                 gameState.gameActive = false;
-                highlightWinningCells();
-                saveGameState();
-                renderGame();
-                showNotification(`${winner} g'alaba qozondi! 🎉`);
-                return;
-            }
-
-            // Durangni tekshirish
-            if (gameState.grid.every(cell => cell !== null)) {
-                gameState.winner = 'Durang';
+                highlightWinningCells(winResult.cells);
+                updatePlayerScore(currentPlayer);
+                showGameOver(currentPlayer);
+            } else if (checkDraw()) {
                 gameState.gameActive = false;
-                saveGameState();
-                renderGame();
-                showNotification('Durang! 🤝');
-                return;
-            }
-
-            // Keyingi o'yinchiga o'tish
-            if (gameState.mode === 2) {
-                gameState.currentPlayer = gameState.currentPlayer === 0 ? 1 : 0;
+                showGameOver(null);
             } else {
-                // 4 o'yinchi: jamoa ichida navbatma-navbat
-                const currentSymbol = currentPlayer.symbol;
-                let nextIndex = gameState.currentPlayer + 1;
-                
-                // Keyingi o'yinchini topish (bir xil belgili)
-                while (gameState.players[nextIndex % gameState.mode].symbol !== currentSymbol) {
-                    nextIndex++;
-                }
-                
-                gameState.currentPlayer = nextIndex % gameState.mode;
+                // Next player
+                gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
+                updateCurrentPlayer();
+                resetTimer();
             }
 
-            gameState.turnIndex++;
-            saveGameState();
-            renderGame();
+            // Update UI
+            renderBoard();
+            
+            // Broadcast move (in real implementation)
+            broadcastGameState();
         }
 
-        // G'alabani tekshirish (4 ta bir xil)
-        function checkWinner() {
-            const grid = gameState.grid;
-            const size = 5;
-            const winLength = 4;
+        function checkWin(row, col, symbol) {
+            const directions = [
+                [[0, 1], [0, -1]],  // Horizontal
+                [[1, 0], [-1, 0]],  // Vertical
+                [[1, 1], [-1, -1]], // Diagonal \
+                [[1, -1], [-1, 1]]  // Diagonal /
+            ];
 
-            // Gorizontal
-            for (let row = 0; row < size; row++) {
-                for (let col = 0; col <= size - winLength; col++) {
-                    const indices = [row * size + col, row * size + col + 1, row * size + col + 2, row * size + col + 3];
-                    const values = indices.map(i => grid[i]);
-                    if (values.every(v => v === values[0]) && values[0]) {
-                        return values[0];
+            for (const [dir1, dir2] of directions) {
+                const cells = [[row, col]];
+                
+                // Check first direction
+                for (let i = 1; i < gameState.winCondition; i++) {
+                    const newRow = row + dir1[0] * i;
+                    const newCol = col + dir1[1] * i;
+                    if (isValidCell(newRow, newCol) && gameState.board[newRow][newCol] === symbol) {
+                        cells.push([newRow, newCol]);
+                    } else {
+                        break;
                     }
                 }
-            }
-
-            // Vertikal
-            for (let col = 0; col < size; col++) {
-                for (let row = 0; row <= size - winLength; row++) {
-                    const indices = [row * size + col, (row + 1) * size + col, (row + 2) * size + col, (row + 3) * size + col];
-                    const values = indices.map(i => grid[i]);
-                    if (values.every(v => v === values[0]) && values[0]) {
-                        return values[0];
+                
+                // Check second direction
+                for (let i = 1; i < gameState.winCondition; i++) {
+                    const newRow = row + dir2[0] * i;
+                    const newCol = col + dir2[1] * i;
+                    if (isValidCell(newRow, newCol) && gameState.board[newRow][newCol] === symbol) {
+                        cells.push([newRow, newCol]);
+                    } else {
+                        break;
                     }
                 }
-            }
-
-            // Diagonal (chapdan o'ngga)
-            for (let row = 0; row <= size - winLength; row++) {
-                for (let col = 0; col <= size - winLength; col++) {
-                    const indices = [
-                        row * size + col,
-                        (row + 1) * size + col + 1,
-                        (row + 2) * size + col + 2,
-                        (row + 3) * size + col + 3
-                    ];
-                    const values = indices.map(i => grid[i]);
-                    if (values.every(v => v === values[0]) && values[0]) {
-                        return values[0];
-                    }
-                }
-            }
-
-            // Diagonal (o'ngdan chapga)
-            for (let row = 0; row <= size - winLength; row++) {
-                for (let col = winLength - 1; col < size; col++) {
-                    const indices = [
-                        row * size + col,
-                        (row + 1) * size + col - 1,
-                        (row + 2) * size + col - 2,
-                        (row + 3) * size + col - 3
-                    ];
-                    const values = indices.map(i => grid[i]);
-                    if (values.every(v => v === values[0]) && values[0]) {
-                        return values[0];
-                    }
+                
+                if (cells.length >= gameState.winCondition) {
+                    return { winner: symbol, cells: cells.slice(0, gameState.winCondition) };
                 }
             }
 
             return null;
         }
 
-        // G'alaba qatorlarini ajratib ko'rsatish
-        function highlightWinningCells() {
-            const grid = gameState.grid;
-            const size = 5;
-            const winLength = 4;
-            let winningIndices = [];
+        function isValidCell(row, col) {
+            return row >= 0 && row < gameState.boardSize && 
+                   col >= 0 && col < gameState.boardSize;
+        }
 
-            // Gorizontal
-            for (let row = 0; row < size; row++) {
-                for (let col = 0; col <= size - winLength; col++) {
-                    const indices = [row * size + col, row * size + col + 1, row * size + col + 2, row * size + col + 3];
-                    const values = indices.map(i => grid[i]);
-                    if (values.every(v => v === values[0]) && values[0]) {
-                        winningIndices = indices;
-                    }
+        function checkDraw() {
+            return gameState.board.every(row => row.every(cell => cell !== null));
+        }
+
+        function highlightWinningCells(cells) {
+            cells.forEach(([row, col]) => {
+                const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+                if (cell) {
+                    cell.classList.add('winning');
                 }
-            }
-
-            // Vertikal
-            for (let col = 0; col < size; col++) {
-                for (let row = 0; row <= size - winLength; row++) {
-                    const indices = [row * size + col, (row + 1) * size + col, (row + 2) * size + col, (row + 3) * size + col];
-                    const values = indices.map(i => grid[i]);
-                    if (values.every(v => v === values[0]) && values[0]) {
-                        winningIndices = indices;
-                    }
-                }
-            }
-
-            // Diagonal (chapdan o'ngga)
-            for (let row = 0; row <= size - winLength; row++) {
-                for (let col = 0; col <= size - winLength; col++) {
-                    const indices = [
-                        row * size + col,
-                        (row + 1) * size + col + 1,
-                        (row + 2) * size + col + 2,
-                        (row + 3) * size + col + 3
-                    ];
-                    const values = indices.map(i => grid[i]);
-                    if (values.every(v => v === values[0]) && values[0]) {
-                        winningIndices = indices;
-                    }
-                }
-            }
-
-            // Diagonal (o'ngdan chapga)
-            for (let row = 0; row <= size - winLength; row++) {
-                for (let col = winLength - 1; col < size; col++) {
-                    const indices = [
-                        row * size + col,
-                        (row + 1) * size + col - 1,
-                        (row + 2) * size + col - 2,
-                        (row + 3) * size + col - 3
-                    ];
-                    const values = indices.map(i => grid[i]);
-                    if (values.every(v => v === values[0]) && values[0]) {
-                        winningIndices = indices;
-                    }
-                }
-            }
-
-            // G'alaba qatorlarini ajratib ko'rsatish
-            const cells = document.querySelectorAll('.cell');
-            winningIndices.forEach(index => {
-                cells[index].classList.add('winning');
             });
         }
 
-        // O'yinni qayta boshlash
-        function restartGame() {
-            gameState.grid = Array(25).fill(null);
-            gameState.gameActive = true;
-            gameState.winner = null;
-            gameState.currentPlayer = 0;
-            gameState.turnIndex = 0;
-            saveGameState();
-            renderGame();
+        function updatePlayerScore(player) {
+            player.score += 25;
+            updatePlayersGrid();
         }
 
-        // O'yin kodini nusxalash
-        function copyGameCode() {
-            navigator.clipboard.writeText(gameState.code).then(() => {
-                showNotification('Kod nusxalandi!');
-            });
-        }
+        // Timer
+        function startTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
 
-        // Bildirishnoma ko'rsatish
-        function showNotification(message, type = 'success') {
-            const notification = document.getElementById('notification');
-            notification.textContent = message;
-            notification.className = 'notification ' + type + ' show';
-            setTimeout(() => {
-                notification.classList.remove('show');
-            }, 3000);
-        }
+            gameState.timer = 15;
+            updateTimerDisplay();
 
-        // O'yin holatini saqlash (localStorage orqali simulyatsiya)
-        function saveGameState() {
-            localStorage.setItem('tictactoe_' + gameState.code, JSON.stringify(gameState));
-        }
+            gameState.timerInterval = setInterval(() => {
+                gameState.timer--;
+                updateTimerDisplay();
 
-        // O'yin holatini yuklash
-        function loadGameState(code) {
-            const data = localStorage.getItem('tictactoe_' + code);
-            return data ? JSON.parse(data) : null;
-        }
-
-        // Polling boshlash
-        function startPolling() {
-            stopPolling();
-            pollInterval = setInterval(() => {
-                const savedGame = loadGameState(gameState.code);
-                if (savedGame) {
-                    const hasChanged = JSON.stringify(savedGame) !== JSON.stringify(gameState);
-                    if (hasChanged) {
-                        gameState = savedGame;
-                        if (gameState.gameActive) {
-                            renderGame();
-                        } else if (gameState.players.length >= gameState.mode && !gameState.gameActive && !gameState.winner) {
-                            assignSymbols();
-                            startGame();
-                        }
-                    }
+                if (gameState.timer <= 0) {
+                    // Time's up - skip turn
+                    gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
+                    resetTimer();
+                    updateCurrentPlayer();
+                    showToast('Vaqt tugadi! Navbat keyingi o\'yinchiga', 'warning');
                 }
             }, 1000);
         }
 
-        // Polling to'xtatish
-        function stopPolling() {
-            if (pollInterval) {
-                clearInterval(pollInterval);
-                pollInterval = null;
+        function resetTimer() {
+            gameState.timer = 15;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const timerEl = document.getElementById('timer-value');
+            timerEl.textContent = gameState.timer + 's';
+            
+            if (gameState.timer <= 5) {
+                document.getElementById('game-timer').classList.add('warning');
+            } else {
+                document.getElementById('game-timer').classList.remove('warning');
             }
         }
 
-        // Sahifa yuklanganda
-        window.addEventListener('beforeunload', () => {
-            stopPolling();
-        });
+        // Player UI
+        function updatePlayersGrid() {
+            const grid = document.getElementById('players-grid');
+            grid.innerHTML = '';
 
-        // Inputlarga enter bosganda
-        document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('player-name').addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') createGame();
+            gameState.players.forEach((player, index) => {
+                const card = document.createElement('div');
+                card.className = 'player-card';
+                if (index === gameState.currentPlayerIndex && gameState.gameActive) {
+                    card.classList.add('active');
+                }
+
+                const symbol = player.symbol || '?';
+                const teamClass = player.team ? `team-${player.team}` : '';
+                const teamLabel = player.team ? `Jamoasi ${player.team}` : '';
+
+                card.innerHTML = `
+                    <div class="avatar">${symbol}</div>
+                    <div class="name">${player.name}</div>
+                    <div class="symbol">${symbol}</div>
+                    <div class="score">${player.score} ball</div>
+                    ${player.team ? `<div class="team-indicator ${teamClass}">${teamLabel}</div>` : ''}
+                    ${index === gameState.currentPlayerIndex && gameState.gameActive ? 
+                        '<div class="turn-indicator">Navbat</div>' : ''}
+                `;
+
+                grid.appendChild(card);
             });
-            document.getElementById('game-code-input').addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') joinGame();
+        }
+
+        function updateCurrentPlayer() {
+            const player = gameState.players[gameState.currentPlayerIndex];
+            document.getElementById('current-player-name').textContent = 
+                player ? `${player.name} (${player.symbol})` : 'Kutilmoqda...';
+        }
+
+        // Chat
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            addChatMessage(playerData.name, message, true);
+            input.value = '';
+
+            // Broadcast chat message
+            if (chatChannel) {
+                chatChannel.send({
+                    type: 'broadcast',
+                    event: 'chat_message',
+                    payload: {
+                        sender: playerData.name,
+                        message: message,
+                        timestamp: Date.now()
+                    }
+                });
+            }
+        }
+
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function addChatMessage(sender, message, isLocal) {
+            const messagesEl = document.getElementById('chat-messages');
+            const messageEl = document.createElement('div');
+            messageEl.className = 'chat-message';
+            messageEl.innerHTML = `
+                <div class="sender">${sender}</div>
+                <div class="text">${message}</div>
+            `;
+            messagesEl.appendChild(messageEl);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+
+        // Game Over
+        function showGameOver(winner) {
+            const modal = document.getElementById('game-over-modal');
+            const title = document.getElementById('game-over-title');
+            const message = document.getElementById('game-over-message');
+
+            if (winner) {
+                title.textContent = '🎉 G\'alaba!';
+                message.textContent = `${winner.name} (${winner.symbol}) g\'alaba qozondi!`;
+                
+                // Add to history
+                addToHistory(winner.name, 'win');
+            } else {
+                title.textContent = '🤝 Durang!';
+                message.textContent = 'O\'yin durang bilan yakunlandi';
+                
+                // Add to history
+                addToHistory(null, 'draw');
+            }
+
+            modal.classList.add('active');
+        }
+
+        function addToHistory(winner, result) {
+            const historyEl = document.getElementById('game-history');
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            
+            const time = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+            const resultClass = result === 'win' ? 'win' : 'draw';
+            const resultText = result === 'win' ? `G\'olib: ${winner}` : 'Durang';
+
+            item.innerHTML = `
+                <span class="result ${resultClass}">${resultText}</span>
+                <span class="time">${time}</span>
+            `;
+
+            historyEl.insertBefore(item, historyEl.firstChild);
+        }
+
+        // Utility Functions
+        function copyRoomCode() {
+            const code = parseRoomCode(gameState.roomCode);
+            navigator.clipboard.writeText(code).then(() => {
+                showToast('Kod nusxalandi!', 'success');
             });
-            document.getElementById('join-player-name').addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') joinGame();
-            });
+        }
+
+        function leaveGame() {
+            if (confirm('Haqiqatan ham o\'yinni tark etmoqchimisiz?')) {
+                cleanupGame();
+                showHomePage();
+            }
+        }
+
+        function broadcastGameState() {
+            // In real implementation, update Supabase
+            if (supabase) {
+                supabase.from('games')
+                    .update({
+                        board: gameState.board,
+                        current_player_index: gameState.currentPlayerIndex,
+                        players: gameState.players,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('room_code', parseRoomCode(gameState.roomCode));
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMessage.textContent = message;
+            toast.className = `toast ${type}`;
+
+            const icons = {
+                success: 'ri-check-line',
+                error: 'ri-error-warning-line',
+                warning: 'ri-alert-line',
+                info: 'ri-information-line'
+            };
+
+            toastIcon.className = icons[type] || icons.info;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function updateOnlineCount() {
+            // Simulate online count
+            const countEl = document.getElementById('online-count');
+            let count = 1284;
+            
+            setInterval(() => {
+                count += Math.floor(Math.random() * 11) - 5;
+                count = Math.max(1000, Math.min(2000, count));
+                countEl.textContent = count.toLocaleString();
+            }, 5000);
+        }
+
+        // Handle page unload
+        window.addEventListener('beforeunload', () => {
+            cleanupGame();
         });
     </script>
 </body>
